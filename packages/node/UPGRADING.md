@@ -37,7 +37,7 @@ Do not run `hmswitch` before step 10: it builds from the pushed flake and fails 
 These fetch one prebuilt asset per platform, listed in `sources`, each with its own `hash`.
 
 1. Update `version` in the package `.nix` file. Check the release tag format in the asset URL: ic-wasm tags have no leading `v`, icp-cli tags do
-2. Get each platform asset's SHA256 from the checksum file published with the release: twg lists them in the `SHA256SUMS` file next to the assets under `https://teamwork-graph.atlassian.com/cli`, icp-cli and ic-wasm publish a `<asset>.sha256` file next to each tarball on the GitHub release
+2. Get each platform asset's SHA256 from the checksum file published with the release: twg lists them in the `SHA256SUMS-v<version>` file next to the assets under `https://teamwork-graph.atlassian.com/cli` (the latest version is `DEFAULT_VERSION` in the `/cli/install` script), icp-cli and ic-wasm publish a `<asset>.sha256` file next to each tarball on the GitHub release
 3. Convert each hex hash to SRI and put it in that platform's `hash`:
    ```bash
    nix hash convert --hash-algo sha256 --to sri <hex>

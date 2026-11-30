@@ -6,7 +6,7 @@
   versionCheckHook,
 }:
 let
-  version = "1.3.1";
+  version = "1.4.8";
 
   #... Prebuilt single-file binary (Bun-compiled) from Atlassian's CDN. The upstream
   #... installer (`bash <(curl -fsSL https://teamwork-graph.atlassian.com/cli/install)`)
@@ -18,19 +18,19 @@ let
   sources = {
     "aarch64-darwin" = {
       asset = "twg-darwin-arm64-v${version}";
-      hash = "sha256-B8CCRN1+Q1gJ+TVvaaZF5HtkPngCTrd0yQK9rT3woaw=";
+      hash = "sha256-XgcY4wr0Q+bGkGcLwJVRmDP1dX6baWPUPU1XxPN2/jU=";
     };
     "x86_64-darwin" = {
       asset = "twg-darwin-x64-v${version}";
-      hash = "sha256-dYh+1JWCafvneWbfWa2kLfO4X0suSPf4GJ97cnhEnEg=";
+      hash = "sha256-dJnvCWcYy0G3l8kX0mAw8H01kQHVEs9RutPU9lzQPA4=";
     };
     "aarch64-linux" = {
       asset = "twg-linux-arm64-v${version}";
-      hash = "sha256-Cmz1v98mMIYzb+WI0Sjhtace/LvTqnjebfJoSctNLww=";
+      hash = "sha256-sY2BYsVXaNQFZDSlSbNyDKPGX50Fl6G8OHSYZNwBN7A=";
     };
     "x86_64-linux" = {
       asset = "twg-linux-x64-v${version}";
-      hash = "sha256-8Vi8BgkxP+cWsZ2casoKjn+HoOJRzvDLdwKvj3QFqmM=";
+      hash = "sha256-pUj75G+T3Y/5A4pBa2BrG1bhPb3/vfwbKDzgqBxBOBA=";
     };
   };
 
