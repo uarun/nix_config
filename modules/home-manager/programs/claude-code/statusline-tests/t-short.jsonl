@@ -1,0 +1,3 @@
+{"type":"user","message":{"content":"first question"}}
+{"type":"assistant","message":{"content":"ok"}}
+{"type":"user","message":{"content":"why does the cache bar turn amber near expiry?"}}

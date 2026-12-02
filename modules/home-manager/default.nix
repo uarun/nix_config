@@ -191,6 +191,7 @@
   imports = [
     ./aliases.nix
     ./programs/bat.nix
+    ./programs/claude-code.nix
     ./programs/eza.nix
     ./programs/fzf.nix
     ./programs/git.nix
