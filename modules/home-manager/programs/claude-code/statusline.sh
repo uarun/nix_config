@@ -38,15 +38,18 @@ IFS=$'\x1f' read -r model effort fast agent style tp cwd wt \
           ((.workspace.current_dir // .cwd) | s),
           (.worktree.name | s),
           (.pr.number | s), (.pr.url | s), (.pr.review_state | s), (.pr.kind | s),
-          (.context_window.used_percentage | pct),
-          # Tokens in context, in k: the same input-side sum used_percentage uses;
-          # falls back to percentage x window size when current_usage is null or zeroed.
+          # Context percentage of the full window, then tokens in context in k.
+          # Since Claude Code 2.1.336, used_percentage counts against the
+          # auto-compact window (about 400k of 1M on Opus 5.5 with
+          # autoCompactWindow "auto"), so it is not used: the percentage is
+          # total_input_tokens / context_window_size, as the changelog suggests.
+          # Tokens fall back to the input-side sum of current_usage.
           (.context_window as $c
-            | (($c.current_usage // {}) | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)) as $t
-            | if $t > 0 then $t
-              elif $c.used_percentage != null and $c.context_window_size != null then $c.used_percentage * $c.context_window_size / 100
-              else null end
-            | if . == null then "" else (. / 1000 + 0.5 | floor | tostring) end),
+            | ($c.total_input_tokens // 0) as $tot
+            | (($c.current_usage // {}) | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)) as $cur
+            | (if $tot > 0 then $tot else $cur end) as $t
+            | (if $t > 0 and ($c.context_window_size // 0) > 0 then $t * 100 / $c.context_window_size else null end | pct),
+              (if $t > 0 then ($t / 1000 + 0.5 | floor | tostring) else "" end)),
           (if .prompt_cache then "1" else "" end),
           (.prompt_cache.warm | s),
           (.prompt_cache.ttl | s),
@@ -190,13 +193,14 @@ txt="$ACC$model$RST" plain="$model" extra=0
 [[ -n "$fast" ]] && { txt+=" ⚡"; plain+=" ⚡"; extra=1; }
 add 1 L 9 "$txt" "$plain" "$extra"
 
-# Row 1, left: context window. Always shown, never dropped.
-# Green up to 20%, amber above 20% ("handoff soon"), red above 30% ("handoff now").
-if [[ -n "$ctx_pct" ]]; then
-    plain="${ctx_k:+${ctx_k}k }$ctx_pct%" hint=""
-    if ((ctx_pct > 30)); then
+# Row 1, left: context window, shown once there is a token count, never dropped.
+# Thresholds are token counts, not percentages, so they hold for any window size:
+# green under 250k, amber from 250k ("handoff soon"), red from 350k ("handoff now").
+if [[ -n "$ctx_k" ]]; then
+    plain="${ctx_k}k${ctx_pct:+ $ctx_pct%}" hint=""
+    if ((ctx_k >= 350)); then
         col=$RED hint="now"
-    elif ((ctx_pct > 20)); then
+    elif ((ctx_k >= 250)); then
         col=$YEL hint="soon"
     else
         col=$GRN
