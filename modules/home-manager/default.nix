@@ -27,6 +27,7 @@
       tree-sitter
 
       #... Development tools
+      dotnet-sdk_10 # ... .NET 10 SDK (includes runtime and ASP.NET Core runtime)
       android-tools # ... adb and fastboot for Android device debugging
       awscli2
       eksctl
