@@ -102,6 +102,25 @@
       pyright
       typescript-language-server
       rustup
+      (python3.withPackages (
+        ps: with ps; [
+          notebook # ... Jupyter Notebook (classic UI, v7)
+          jupyterlab
+          ipykernel
+          ipywidgets
+          jupytext # ... Pair .ipynb with .py for clean git diffs
+
+          #... Starter data libraries
+          numpy
+          pandas
+          polars
+          pyarrow
+          matplotlib
+          seaborn
+          plotly
+          duckdb
+        ]
+      ))
 
       #... Node global tools (managed here instead of npm -g)
       agent-browser
@@ -224,5 +243,11 @@
 
   home.file.".inputrc".source = ./dotfiles/inputrc;
   home.file.".config/nix/nix.conf".text = "experimental-features = nix-command flakes\n";
+
+  # Keep uv project venvs off the Nix python3: a venv pointing at /nix/store
+  # breaks after a Python bump plus garbage collection.
+  xdg.configFile."uv/uv.toml".text = ''
+    python-preference = "only-managed"
+  '';
   fonts.fontconfig.enable = pkgs.stdenv.hostPlatform.isLinux;
 }

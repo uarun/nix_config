@@ -24,6 +24,7 @@ This is a comprehensive, declarative system configuration management project usi
 - **Neovim**: Primary editor with comprehensive plugin ecosystem
 - **Rust/Cargo**: Development tools including `cargo-audit` for security scanning
 - **Git**: Version control with custom aliases and configurations
+- **Jupyter**: Notebook and JupyterLab in a global `python3.withPackages` environment with starter data libraries. Almond (Scala) and PyFlink kernels are installed by hand, as described in the README
 
 ## Architecture Overview
 

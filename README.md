@@ -264,6 +264,83 @@ nix-collect-garbage
 2. System module: Create `modules/darwin/newsystem.nix` or `modules/common.nix`
 3. Import in appropriate default.nix: Add the new module to the imports list
 
+## Jupyter Notebooks
+
+Both hosts get a global Python 3 environment with Jupyter Notebook, JupyterLab and a starter set of data libraries (numpy, pandas, polars, pyarrow, matplotlib, seaborn, plotly, duckdb). It is declared in `modules/home-manager/default.nix`.
+
+```bash
+jupyter notebook          # Classic UI
+jupyter lab               # JupyterLab
+jupyter kernelspec list   # Show installed kernels
+```
+
+The Nix environment is read-only, so `pip install` into it fails. Add a library to the `python3.withPackages` list, or use a per-project kernel. Keep heavy or fast-moving stacks such as torch in per-project `uv` or `pixi` environments.
+
+### uv and the Nix Python
+
+`~/.config/uv/uv.toml` sets `python-preference = "only-managed"`. uv then uses only the Pythons it downloads to `~/.local/share/uv/python` and never builds a venv on the Nix `python3`. A venv that points at `/nix/store` breaks after a Python update and garbage collection. Each Python version is downloaded once.
+
+### Imperative kernels
+
+The kernels below are not managed by Nix. They write kernelspecs to `~/Library/Jupyter/kernels` (macOS) or `~/.local/share/jupyter/kernels` (Linux). On a rebuilt machine, run the commands again.
+
+**Per-project Python kernel:**
+
+```bash
+# Throwaway Jupyter with a project's dependencies
+uv run --with jupyter jupyter notebook
+
+# Register a project environment as a named kernel for the global Jupyter
+uv add --dev ipykernel
+uv run python -m ipykernel install --user --name myproject
+```
+
+The kernel uses the project's `.venv/bin/python`, so it works for as long as that `.venv` exists. Do not register a kernel from `uv run --with ipykernel`. That interpreter is in a temporary uv cache environment, and `uv cache prune` or `uv cache clean` breaks the kernel.
+
+**Scala kernels (Almond):**
+
+```bash
+cs launch --use-bootstrap almond:0.14.5 --scala 3.8.1 -- --install --id scala3 --display-name "Scala 3"
+cs launch --use-bootstrap almond:0.14.5 --scala 2.13.18 -- --install --id scala213 --display-name "Scala 2.13"
+```
+
+Use Scala 3 by default. Scala 2.13 is a fallback. Notebooks pull libraries with `import $ivy`.
+
+Pin both Scala versions. A bare `--scala 3` resolves the newest Scala 3 release, which can be newer than the newest one Almond supports. The kernel then fails on every cell with `NoClassDefFoundError: dotty/tools/dotc/config/JavaPlatform$`. To list the Scala 3 versions Almond supports, run `cs complete-dep sh.almond:scala-kernel_3.`. To list the Almond releases for one Scala version, run `cs complete-dep sh.almond:scala-kernel_3.8.1:`. To upgrade, run the commands again with new versions and `--force` after `--install`.
+
+**PyFlink kernel:** PyFlink supports Python 3.9 to 3.12 only, so it uses its own uv environment on Python 3.12. Keep the `apache-flink` version the same as the nixpkgs `flink` version (2.3.0).
+
+```bash
+mkdir -p ~/.local/share/pyflink && cd ~/.local/share/pyflink
+uv venv --python 3.12 .venv
+echo 'setuptools<81' > build-constraints.txt
+uv pip install --python .venv --build-constraint build-constraints.txt "apache-flink==2.3.0" ipykernel
+.venv/bin/python -m ipykernel install --user --name pyflink --display-name "PyFlink 2.3 (3.12)"
+```
+
+The build constraint is needed because `apache-flink` depends on `apache-beam` 2.61.0, which has no wheel for this platform and is built from source. The build imports `pkg_resources`, which setuptools 81 and later no longer include. PyFlink 2.3.0 runs on the Nix JDK 21.
+
+### Flink from Scala
+
+Flink 2.x has no Scala API. In an Almond notebook, use `import $ivy` to add the Flink 2.3.0 Java artifacts (`flink-streaming-java`, `flink-clients`, and the Table API artifacts), then use the Java API. Artifact names have no `_2.12` suffix. PyFlink and Almond both start an embedded local cluster, so you do not need a Flink install. Add `flink-runtime-web` to get the web UI on port 8081.
+
+**Status: not working yet.** With Flink added through `import $ivy`, job submission fails with `ClassNotFoundException` for Flink's own operator classes, such as `SimpleUdfStreamOperatorFactory`. Without user jars, the embedded cluster deserializes the job with the JVM system classloader, which cannot see jars that `import $ivy` adds. Setting the thread context classloader does not help. Possible fixes, not yet tested: a separate Flink kernel with the Flink jars on the kernel classpath, or setting `pipeline.classpaths`. Until one works, use PyFlink in notebooks.
+
+Other known problems:
+
+- A lambda defined in a REPL cell can capture Almond's cell wrapper and fail with `NotSerializableException`. Define operator functions as top-level objects or explicit serializable classes.
+- The Java `TypeExtractor` often needs a `.returns(...)` type hint for Scala lambdas.
+- Flink on JDK 17+ needs its `--add-opens` and `--add-exports` JVM options. If a job fails with `InaccessibleObjectException`, reinstall the kernel with those options as `cs launch --java-opt` flags, or install a separate Flink kernel id.
+
+### Behind the bifrost proxy
+
+- `uv` needs the corporate CA (`SSL_CERT_FILE` or `UV_NATIVE_TLS=1`) for PyPI and for the CPython download from GitHub.
+- `cs` (coursier) uses the JVM trust store, so you may need to import the corporate CA into it.
+
+### Notebooks in git
+
+For a repository that commits notebooks, pair each `.ipynb` with a `.py` file using `jupytext --set-formats ipynb,py:percent notebook.ipynb`, or strip outputs with `nbstripout`. Either keeps diffs readable.
+
 ## Troubleshooting
 
 ### Common Issues
