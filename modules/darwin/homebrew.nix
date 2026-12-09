@@ -13,9 +13,7 @@ _: {
     };
 
     #... List of Homebrew formula repositories to tap
-    taps = [
-      "manaflow-ai/cmux"
-    ];
+    taps = [ ];
 
     #... List of Homebrew Formulae to install
     brews = [
@@ -44,10 +42,6 @@ _: {
       } # For puppeteer/agent-browser
       {
         name = "citrix-workspace";
-        greedy = true;
-      }
-      {
-        name = "manaflow-ai/cmux/cmux";
         greedy = true;
       }
       {
