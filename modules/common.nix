@@ -76,6 +76,7 @@
       pkgs.nerd-fonts.symbols-only
       pkgs.nerd-fonts.ubuntu-mono
       pkgs.nerd-fonts.victor-mono
+      (pkgs.callPackage ../packages/fonts/iosevka-quill.nix { }) # ... "Iosevka Quill", built from a private build plan
       inter
       vista-fonts # ... Adding this mainly for Consolas (this needs allowUnfree to be set to true)
     ];
