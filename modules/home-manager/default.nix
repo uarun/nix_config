@@ -191,6 +191,7 @@
       inter
       nerd-fonts.iosevka
       nerd-fonts.iosevka-term
+      (pkgs.callPackage ../../packages/fonts/iosevka-quill.nix { }) # ... "Iosevka Quill", built from a private build plan
     ]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
       jdk21 # OpenJDK 21 (macOS only, Linux uses Corretto)
