@@ -49,7 +49,7 @@ _: {
         greedy = true;
       }
       {
-        name = "cursor";
+        name = "grok-build-app"; # ... Cursor; Homebrew renamed the cask from "cursor"
         greedy = true;
       }
       {
