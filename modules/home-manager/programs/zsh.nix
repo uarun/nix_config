@@ -50,8 +50,8 @@ in
       hmswitch = "home-manager switch --flake github:uarun/nix_config#$(id -un)@$(hostname -s):x86_64-linux";
     }
     // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-      dwswitch = "sudo darwin-rebuild switch --flake ~/nix_config/.#$(id -un)@$(hostname -s):aarch64-darwin";
-      dwswitch_trace = "sudo darwin-rebuild switch --flake ~/nix_config/.#$(id -un)@$(hostname -s):aarch64-darwin --show-trace";
+      dwswitch = "sudo darwin-rebuild switch --flake ~/nix_config/.#$(id -un)@$(scutil --get LocalHostName):aarch64-darwin";
+      dwswitch_trace = "sudo darwin-rebuild switch --flake ~/nix_config/.#$(id -un)@$(scutil --get LocalHostName):aarch64-darwin --show-trace";
       dwfixcache = "rm -f ~/.cache/nix/fetcher-cache-v4.sqlite && rm -rf ~/.cache/nix/eval-cache-v6 && echo 'Nix fetcher and eval caches cleared. Re-run dwswitch.'";
       dwclean = "sudo nix-env --delete-generations +7 --profile /nix/var/nix/profiles/system; sudo nix-collect-garbage --delete-older-than 30d; nix store optimise";
       dwupdate = "nix flake update --flake ~/nix_config && /opt/homebrew/bin/brew update && dwswitch && /opt/homebrew/bin/brew upgrade && /opt/homebrew/bin/brew upgrade --cask --greedy && dwshowupdates";

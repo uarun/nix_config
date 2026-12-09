@@ -138,11 +138,11 @@ The Neovim module uses `mkOutOfStoreSymlink` for instant Lua config editing with
 #### macOS (Darwin)
 ```bash
 # Build and switch (requires sudo)
-sudo nix run nix-darwin -- switch --flake .#$(id -un)@$(hostname -s):aarch64-darwin
+sudo nix run nix-darwin -- switch --flake .#$(id -un)@$(scutil --get LocalHostName):aarch64-darwin
 
 # Or build first, then switch
-nix build .#darwinConfigurations."$(id -un)@$(hostname -s):aarch64-darwin".system
-sudo ./result/sw/bin/darwin-rebuild switch --flake .#$(id -un)@$(hostname -s):aarch64-darwin
+nix build .#darwinConfigurations."$(id -un)@$(scutil --get LocalHostName):aarch64-darwin".system
+sudo ./result/sw/bin/darwin-rebuild switch --flake .#$(id -un)@$(scutil --get LocalHostName):aarch64-darwin
 ```
 
 Convenient aliases are available in the Zsh configuration:
@@ -173,7 +173,7 @@ Convenient alias:
 The Zsh configuration includes helpful aliases for common Nix operations:
 
 **Darwin (macOS) aliases:**
-- `dwswitch`: Switch Darwin configuration (`sudo darwin-rebuild switch --flake .#$(id -un)@$(hostname -s):aarch64-darwin`)
+- `dwswitch`: Switch Darwin configuration (`sudo darwin-rebuild switch --flake .#$(id -un)@$(scutil --get LocalHostName):aarch64-darwin`)
 - `dwswitch_trace`: Switch with verbose tracing
 - `dwupdate`: Update flake inputs and switch configuration
 - `dwclean`: Clean up old system generations and optimize store
@@ -205,7 +205,7 @@ nix eval --impure '.#homeConfigurations' --apply 'builtins.attrNames'
 - **Melbourne**: macOS (aarch64-darwin) - Personal development machine
 - **bifrost**: Linux (x86_64-linux) - Work development environment
 
-The flake attribute for your current machine is `.#$(id -un)@$(hostname -s):aarch64-darwin` on macOS or `.#$(id -un)@$(hostname -s):x86_64-linux` on Linux, as in the `dwswitch` and `hmswitch` aliases. Do not build the system string from `uname -m`: macOS prints `arm64`, not `aarch64`.
+The flake attribute for your current machine is `.#$(id -un)@$(scutil --get LocalHostName):aarch64-darwin` on macOS or `.#$(id -un)@$(hostname -s):x86_64-linux` on Linux, as in the `dwswitch` and `hmswitch` aliases. On macOS do not use `hostname -s`: when the system HostName is unset it returns the name the network assigns, which can differ in case from the flake attribute. Do not build the system string from `uname -m`: macOS prints `arm64`, not `aarch64`.
 
 ## Configuration Examples
 
@@ -359,7 +359,7 @@ nix flake show
 nix flake check
 
 # Build with verbose output
-nix build .#darwinConfigurations."$(id -un)@$(hostname -s):aarch64-darwin".system --show-trace
+nix build .#darwinConfigurations."$(id -un)@$(scutil --get LocalHostName):aarch64-darwin".system --show-trace
 ```
 
 ## Contributing
