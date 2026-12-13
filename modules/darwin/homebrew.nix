@@ -81,6 +81,10 @@ _: {
         greedy = true;
       }
       {
+        name = "libreoffice";
+        greedy = true;
+      }
+      {
         name = "lm-studio";
         greedy = true;
       }
