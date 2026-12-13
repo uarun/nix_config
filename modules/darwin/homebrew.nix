@@ -29,6 +29,10 @@ _: {
     #... List of Homebrew Casks to install
     casks = [
       {
+        name = "blender";
+        greedy = true;
+      }
+      {
         name = "brave-browser";
         greedy = true;
       }
