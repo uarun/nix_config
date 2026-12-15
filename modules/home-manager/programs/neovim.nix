@@ -184,7 +184,8 @@ in
           dev = {
             path = "${lazyPath}",
             patterns = { "" },
-            fallback = true,
+            -- ... Plugins come from the Nix plugin list; never clone from GitHub at runtime
+            fallback = false,
           },
           spec = {
             { "LazyVim/LazyVim", import = "lazyvim.plugins" },
