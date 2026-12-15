@@ -32,6 +32,16 @@ Do not run `hmswitch` before step 10: it builds from the pushed flake and fails 
 - Tag formats differ per package, so check the `tag` line in the `.nix` file: ctx7 uses `ctx7@<version>`, excalidraw-edit uses `v<version>`
 - Check available versions with `git ls-remote --tags <repo-url>`
 
+## Checking for updates
+
+`scripts/check-package-updates.sh` scans every package `.nix` file under `packages/` and prints the current and latest version reported by npm or the GitHub release API:
+
+```bash
+bash scripts/check-package-updates.sh
+```
+
+It needs `gh` authenticated (or `GH_TOKEN`) and `npm`. Packages without npm or GitHub release metadata are reported for manual checks.
+
 ## npm tarball packages (hyperframes)
 
 The package installs the prebuilt CLI from npm, using a lockfile kept in `packages/node/hyperframes/`. The agent skills come from the matching GitHub release tag. Do not use `hyperframes skills update`: it copies skills into every agent directory it finds.
