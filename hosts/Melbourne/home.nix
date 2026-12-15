@@ -6,4 +6,7 @@
   programs.zsh.initContent = lib.mkAfter ''
     export SSH_AUTH_SOCK="$HOME/.local/state/homelab/user.sock"
   '';
+
+  #... The guarded agent refuses adds, so ssh should not try.
+  programs.ssh.settings."*".AddKeysToAgent = "no";
 }

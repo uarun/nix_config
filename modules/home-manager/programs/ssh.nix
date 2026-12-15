@@ -8,11 +8,11 @@ let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   home = config.home.homeDirectory;
 
-  #... On macOS the default SSH_AUTH_SOCK is the host's guarded user agent
-  #... (see the host's home module, e.g. hosts/Melbourne/home.nix), which signs only the homelab session certificate and
-  #... refuses to add keys. The github-pa key lives in its own agent instead,
-  #... on a fixed socket that only the github-pa block below names. No homelab
-  #... host matches it, so the homelab never sees this agent.
+  #... The github-pa key lives in its own agent, on a fixed socket that only
+  #... the github-pa block below names. A host whose default SSH_AUTH_SOCK is
+  #... a guarded agent that refuses adds (hosts/Melbourne/home.nix) keeps its
+  #... other keys out of that agent, and no homelab host matches this block,
+  #... so the homelab never sees this agent.
   githubAgent = "${home}/.ssh/agent-github.sock";
   githubBlock = identityFile: {
     IdentityFile = identityFile;
@@ -28,8 +28,8 @@ in
     settings = {
       "*" = {
         Compression = true;
-        #... The guarded agent refuses adds, so do not try on macOS.
-        AddKeysToAgent = if isDarwin then "no" else "yes";
+        #... A host with an agent that refuses adds overrides this.
+        AddKeysToAgent = lib.mkDefault "yes";
       };
     }
     // lib.optionalAttrs isDarwin {
