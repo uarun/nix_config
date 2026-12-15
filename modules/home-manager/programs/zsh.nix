@@ -61,6 +61,8 @@ in
 
     envExtra = ''
       source ${../dotfiles/init_nix.sh}
+    ''
+    + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
       export RUSTFLAGS="-L${pkgs.libiconv}/lib"
     '';
 

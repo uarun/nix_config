@@ -161,10 +161,6 @@
       cht-sh
       navi
 
-      #... Clipboard management (Linux)
-      xsel
-      xclip
-
       #... Graphics
       inkscape
       drawio # ... draw.io desktop; headless CLI export via `drawio --export` (Linux needs xvfb-run)
@@ -190,13 +186,17 @@
       chromium # Headless browser for puppeteer/agent-browser (Linux; macOS uses Homebrew cask)
       xvfb-run # Virtual X display so `drawio --export` runs headless (macOS exports without it)
       corretto21 # Amazon Corretto OpenJDK 21 (Linux only)
-      snowsql # Only available on x86_64-linux
+      xsel # Clipboard management (Linux)
+      xclip # Clipboard management (Linux)
 
       #... Fonts (macOS gets them from fonts.packages in modules/common.nix)
       inter
       nerd-fonts.iosevka
       nerd-fonts.iosevka-term
       (pkgs.callPackage ../../packages/fonts/iosevka-quill.nix { }) # ... "Iosevka Quill", built from a private build plan
+    ]
+    ++ lib.optionals (pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isx86_64) [
+      snowsql # Only available on x86_64-linux
     ]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
       jdk21 # OpenJDK 21 (macOS only, Linux uses Corretto)
