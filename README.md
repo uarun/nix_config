@@ -19,6 +19,8 @@ This project provides a unified, declarative approach to system configuration ac
 ├── hosts/                    #... Host-specific configurations
 │   ├── Melbourne/            #... Darwin host (macOS)
 │   │   ├── config.nix        #... Host configuration (username, system, modules)
+│   │   ├── system.nix        #... Host-specific macOS settings (DNS, Colima service)
+│   │   ├── home.nix          #... Host-specific Home Manager settings (SSH agent)
 │   │   └── zshrc             #... Host-specific Zsh configuration
 │   └── bifrost/              #... Linux host
 │       └── config.nix        #... Host configuration
@@ -29,8 +31,7 @@ This project provides a unified, declarative approach to system configuration ac
 │   ├── darwin/               #... macOS-specific modules
 │   │   ├── core.nix          #... Core Darwin system configuration
 │   │   ├── homebrew.nix      #... Homebrew integration and GUI applications (casks)
-│   │   ├── preferences.nix   #... macOS system preferences
-│   │   └── services.nix      #... launchd services
+│   │   └── preferences.nix   #... macOS system preferences
 │   └── home-manager/         #... User environment modules
 │       ├── default.nix       #... Home Manager entry point
 │       ├── aliases.nix       #... Shell aliases

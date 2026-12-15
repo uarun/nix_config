@@ -57,8 +57,15 @@ flake.nix (entry point)
 ```
 hosts/{hostname}/
 ├── config.nix    # Host metadata (username, system, extraModules)
+├── system.nix    # Optional, Darwin only: host-specific nix-darwin settings
+├── home.nix      # Optional: host-specific Home Manager settings
 └── zshrc         # Optional: Host-specific Zsh configuration
 ```
+
+Settings that apply to one machine only (for example homelab DNS, a local
+service or a host-specific SSH agent) go in the host directory, not in the
+shared `modules/`. Melbourne's `system.nix` holds its DNS and Colima service,
+and its `home.nix` sets the homelab SSH agent socket.
 
 **Current Hosts**:
 - `Melbourne`: macOS (aarch64-darwin) - Primary development machine
@@ -70,10 +77,16 @@ hosts/{hostname}/
   username = "arun";
   system = "aarch64-darwin";  # or "x86_64-linux"
   extraModules = [
+    ./system.nix
     ../../profiles/personal.nix
+    { hmgr.imports = [ ./home.nix ]; }
   ];
 }
 ```
+
+On Darwin, `extraModules` are nix-darwin modules, so a Home Manager module is
+added through `hmgr.imports`. On Linux, `extraModules` are Home Manager modules
+already, so list `./home.nix` directly.
 
 ### `modules/` - Reusable Configuration Components
 
@@ -90,7 +103,6 @@ hosts/{hostname}/
 - `core.nix`: Core Darwin system configuration (services, security, etc.)
 - `homebrew.nix`: Homebrew package management configuration, including GUI applications (casks)
 - `preferences.nix`: macOS system preferences and defaults
-- `services.nix`: launchd services (colima)
 
 #### `modules/home-manager/` - User Environment Modules
 - `default.nix`: Main Home Manager configuration with packages and programs
@@ -166,8 +178,10 @@ The system string stays literal: macOS `uname -m` prints `arm64`, which matches 
 ### Adding a New Host
 1. Create `hosts/NewHostName/config.nix` with required fields
 2. Optionally add `hosts/NewHostName/zshrc` for host-specific shell config
-3. Run `nix build .#darwinConfigurations."$(id -un)@NewHostName:aarch64-darwin".system` (Linux: `.#homeConfigurations."$(id -un)@NewHostName:x86_64-linux".activationPackage`) to test
-4. Commit changes
+3. Optionally add `system.nix` (Darwin) and `home.nix` for host-specific settings, and list them in `extraModules` as shown above
+4. If the clone is not at the platform default (`~/nix_config` on macOS, `~/repos/nix_config` on Linux), set `nixConfig.repoPath` in the host's `home.nix`
+5. Run `nix build .#darwinConfigurations."$(id -un)@NewHostName:aarch64-darwin".system` (Linux: `.#homeConfigurations."$(id -un)@NewHostName:x86_64-linux".activationPackage`) to test
+6. Commit changes
 
 ### Modifying User Environment
 1. Edit relevant module in `modules/home-manager/programs/`

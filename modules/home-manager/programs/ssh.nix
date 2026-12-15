@@ -8,8 +8,8 @@ let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   home = config.home.homeDirectory;
 
-  #... On macOS the default SSH_AUTH_SOCK is the homelab guarded user agent
-  #... (see zsh.nix), which signs only the homelab session certificate and
+  #... On macOS the default SSH_AUTH_SOCK is the host's guarded user agent
+  #... (see the host's home module, e.g. hosts/Melbourne/home.nix), which signs only the homelab session certificate and
   #... refuses to add keys. The github-pa key lives in its own agent instead,
   #... on a fixed socket that only the github-pa block below names. No homelab
   #... host matches it, so the homelab never sees this agent.

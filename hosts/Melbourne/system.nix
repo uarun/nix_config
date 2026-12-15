@@ -1,5 +1,20 @@
 { pkgs, config, ... }:
 {
+  #... Homelab DNS and the macOS network services it applies to.
+  networking = {
+    dns = [
+      "192.168.1.222"
+      "9.9.9.9"
+      "1.1.1.1"
+      "8.8.8.8"
+    ];
+    knownNetworkServices = [
+      "Wi-Fi"
+      "Ethernet"
+    ];
+  };
+
+  #... Colima VM for Docker on this Mac.
   launchd.user.agents.colima = {
     serviceConfig = {
       Label = "com.colima.docker";
