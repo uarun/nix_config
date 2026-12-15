@@ -31,7 +31,7 @@ echo "Extracting to ${CACHE_DIR}/${SUB}..."
 mkdir -p "$CACHE_DIR"
 NEW=$(mktemp -d "$CACHE_DIR/.${SUB}.XXXXXX")
 trap 'rm -f "$TMP"; rm -rf "$NEW"' EXIT
-unzip -o "$TMP" -d "$NEW" > /dev/null
+unzip -o "$TMP" -d "$NEW" >/dev/null
 rm -rf "${CACHE_DIR:?}/$SUB"
 mv "$NEW" "$CACHE_DIR/$SUB"
 

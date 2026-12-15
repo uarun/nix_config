@@ -20,7 +20,9 @@ RED="${ESC}[31m"
 SEP="${DIM} · ${RST}"
 
 input=$(cat)
-command -v jq >/dev/null 2>&1 || { echo "statusline: jq not found"; exit 0; }
+command -v jq >/dev/null 2>&1 || {
+    echo "statusline: jq not found"; exit 0
+}
 
 # Unit separator keeps empty fields in place.
 IFS=$'\x1f' read -r model effort fast agent style tp cwd wt \
@@ -193,7 +195,9 @@ git_info() { # dir -> "branch dirty ahead behind", cached 5s per directory
     if [[ -f "$f" ]]; then
         # GNU stat first: on GNU, -f means --file-system.
         m=$(stat -c %Y "$f" 2>/dev/null || stat -f %m "$f" 2>/dev/null)
-        if ((now - m < 5)); then cat "$f"; return; fi
+        if ((now - m < 5)); then
+            cat "$f"; return
+        fi
     fi
     git -C "$dir" --no-optional-locks status --porcelain=v2 --branch 2>/dev/null | awk '
         /^# branch.oid /  { o = substr($3, 1, 7) }
@@ -209,8 +213,15 @@ git_info() { # dir -> "branch dirty ahead behind", cached 5s per directory
 
 # Row 1, left: model, effort, fast mode
 txt="$ACC$model$RST" plain="$model" extra=0
-[[ -n "$effort" ]] && { txt+=" $(effort_styled "$effort")"; plain+=" $effort"; }
-[[ -n "$fast" ]] && { txt+=" ⚡"; plain+=" ⚡"; extra=1; }
+[[ -n "$effort" ]] && {
+    txt+=" $(effort_styled "$effort")"
+    plain+=" $effort"
+}
+[[ -n "$fast" ]] && {
+    txt+=" ⚡"
+    plain+=" ⚡"
+    extra=1
+}
 add 1 L 9 "$txt" "$plain" "$extra"
 
 # Row 1, left: context window, shown once there is a token count, never dropped.
@@ -261,7 +272,10 @@ if [[ -n "$cwd" ]]; then
     dir=$(basename "$cwd")
     txt=$(link "file://${cwd// /%20}" "📁 $DIM$dir$RST")
     plain="📁 $dir"
-    [[ -n "$wt" ]] && { txt+="$DIM ⎇$wt$RST"; plain+=" ⎇$wt"; }
+    [[ -n "$wt" ]] && {
+        txt+="$DIM ⎇$wt$RST"
+        plain+=" ⎇$wt"
+    }
     if [[ -d "$cwd" ]]; then
         read -r br dirty ahead behind <<<"$(git_info "$cwd")"
         if [[ -n "$br" ]]; then
@@ -323,7 +337,10 @@ if [[ -n "$wk_pct" ]]; then
                 col=$YEL alert=1 tail=" → out ~$(when "$out")"
             fi
         fi
-        ((wk_pct >= 90)) && { col=$RED; alert=1; }
+        ((wk_pct >= 90)) && {
+            col=$RED
+            alert=1
+        }
     fi
     if ((alert || wide)); then plain="7d $(gauge "$wk_pct") $wk_pct%$tail"; else plain="7d $wk_pct%"; fi
     ((alert)) && pri=10
@@ -373,13 +390,25 @@ render_row() { # row width [flex-text] [flex-priority]
         [[ -n "$swapped" ]] && continue
         # Drop the lowest-priority item (flex text included; later one on ties).
         min=99 drop=""
-        [[ -n "$flex" ]] && { min=$fpri; drop=flex; }
-        for i in "${L[@]}" "${R[@]}"; do ((S_PRI[i] <= min)) && { min=${S_PRI[i]}; drop=$i; }; done
+        [[ -n "$flex" ]] && {
+            min=$fpri
+            drop=flex
+        }
+        for i in "${L[@]}" "${R[@]}"; do ((S_PRI[i] <= min)) && {
+            min=${S_PRI[i]}
+            drop=$i
+        }; done
         [[ -z "$drop" ]] && break
-        if [[ "$drop" == flex ]]; then flex=""; continue; fi
+        if [[ "$drop" == flex ]]; then
+            flex=""; continue
+        fi
         ((${#L[@]} + ${#R[@]} <= 1)) && break
-        keep=(); for i in "${L[@]}"; do [[ "$i" != "$drop" ]] && keep+=("$i"); done; L=("${keep[@]}")
-        keep=(); for i in "${R[@]}"; do [[ "$i" != "$drop" ]] && keep+=("$i"); done; R=("${keep[@]}")
+        keep=()
+        for i in "${L[@]}"; do [[ "$i" != "$drop" ]] && keep+=("$i"); done
+        L=("${keep[@]}")
+        keep=()
+        for i in "${R[@]}"; do [[ "$i" != "$drop" ]] && keep+=("$i"); done
+        R=("${keep[@]}")
     done
     # A lone segment still too wide (e.g. a cold cache with long miss causes):
     # truncate its plain text, keeping its leading color.
