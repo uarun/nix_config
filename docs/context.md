@@ -319,5 +319,4 @@ This context document should enable rapid understanding and effective contributi
 ### Learning Resources
 - [Nix Pills](https://nixos.org/guides/nix-pills/) - In-depth Nix tutorials
 - [Zero to Nix](https://zero-to-nix.com/) - Beginner-friendly Nix introduction
-- [NixOS Wiki](https://nixos.wiki/) - Community wiki with guides and examples</content>
-<parameter name="filePath">/Users/arun/nix_config/docs/context.md
+- [NixOS Wiki](https://nixos.wiki/) - Community wiki with guides and examples
