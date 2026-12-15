@@ -17,19 +17,13 @@ _: {
       };
     };
 
-    delta = {
-      enable = false;
-      options = {
-        syntax-theme = "Monokai Extended";
-        side-by-side = true;
-        line-numbers = true;
-        navigate = true;
-      };
-    };
-
     difftastic = {
       enable = true;
-      git.enable = true;
+      git = {
+        enable = true;
+        # ... `both` writes diff.external and the difftool config, so the `dt` alias works
+        mode = "both";
+      };
     };
   };
 }
