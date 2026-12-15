@@ -100,6 +100,12 @@ The Neovim module uses `mkOutOfStoreSymlink` for instant Lua config editing with
    ```
    Ensure `/etc/ssl/certs/ca-certificates.crt` contains both standard and corporate CAs (e.g., via `update-ca-certificates` after adding corporate certs to `/usr/local/share/ca-certificates/`).
 
+4. **Nix daemon sandbox path (work profile)** - The work profile adds `extra-sandbox-paths = /opt/certs/combined_certs.pem` to `/etc/nix/nix.conf` and restarts `nix-daemon` on activation. This needs `sudo`, so interactive switches prompt normally. A non-interactive switch (no TTY and no passwordless sudo) skips the step and prints the commands to run manually. To apply it yourself:
+   ```bash
+   echo 'extra-sandbox-paths = /opt/certs/combined_certs.pem' | sudo tee -a /etc/nix/nix.conf
+   sudo systemctl restart nix-daemon
+   ```
+
 ### Adding a New Host
 
 1. **Create host directory:**
