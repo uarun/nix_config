@@ -45,13 +45,6 @@
       curl
       wget
       git
-      jq
-
-      # helpful shell stuff
-      bat
-      fzf
-      ripgrep
-
     ];
 
     shells = with pkgs; [
@@ -67,16 +60,16 @@
   #... Install Fonts
   fonts = {
     packages = with pkgs; [
-      pkgs.nerd-fonts.fira-code
-      pkgs.nerd-fonts.inconsolata
-      pkgs.nerd-fonts.iosevka
-      pkgs.nerd-fonts.iosevka-term
-      pkgs.nerd-fonts.jetbrains-mono
-      pkgs.nerd-fonts.monofur
-      pkgs.nerd-fonts.symbols-only
-      pkgs.nerd-fonts.ubuntu-mono
-      pkgs.nerd-fonts.victor-mono
-      (pkgs.callPackage ../packages/fonts/iosevka-quill.nix { }) # ... "Iosevka Quill", built from a private build plan
+      nerd-fonts.fira-code
+      nerd-fonts.inconsolata
+      nerd-fonts.iosevka
+      nerd-fonts.iosevka-term
+      nerd-fonts.jetbrains-mono
+      nerd-fonts.monofur
+      nerd-fonts.symbols-only
+      nerd-fonts.ubuntu-mono
+      nerd-fonts.victor-mono
+      (callPackage ../packages/fonts/iosevka-quill.nix { }) # ... "Iosevka Quill", built from a private build plan
       inter
       vista-fonts # ... Adding this mainly for Consolas (this needs allowUnfree to be set to true)
     ];
