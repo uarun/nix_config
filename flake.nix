@@ -196,8 +196,11 @@
                 # nix-lint pre-commit hook
                 set -euo pipefail
 
-                staged=$(git diff --cached --name-only --diff-filter=ACM -- '*.nix')
-                [ -z "$staged" ] && exit 0
+                staged=()
+                while IFS= read -r -d "" file; do
+                  staged+=("$file")
+                done < <(git diff --cached --name-only -z --diff-filter=ACMR -- '*.nix')
+                [ ''${#staged[@]} -eq 0 ] && exit 0
 
                 if ! command -v deadnix &>/dev/null; then
                   deadnix() { nix run nixpkgs#deadnix -- "$@"; }
@@ -206,13 +209,15 @@
                 fi
 
                 echo "Running nixfmt..."
-                nixfmt --check $staged
+                nixfmt --check "''${staged[@]}"
 
                 echo "Running deadnix..."
-                deadnix --fail $staged
+                deadnix --fail "''${staged[@]}"
 
                 echo "Running statix..."
-                statix check $staged
+                for file in "''${staged[@]}"; do
+                  statix check "$file"
+                done
               '';
             in
             pkgs.mkShell {
