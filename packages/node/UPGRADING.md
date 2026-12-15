@@ -32,6 +32,21 @@ Do not run `hmswitch` before step 10: it builds from the pushed flake and fails 
 - Tag formats differ per package, so check the `tag` line in the `.nix` file: ctx7 uses `ctx7@<version>`, excalidraw-edit uses `v<version>`
 - Check available versions with `git ls-remote --tags <repo-url>`
 
+## npm tarball packages (hyperframes)
+
+The package installs the prebuilt CLI from npm, using a lockfile kept in `packages/node/hyperframes/`. The agent skills come from the matching GitHub release tag. Do not use `hyperframes skills update`: it copies skills into every agent directory it finds.
+
+1. Update `version` in `hyperframes.nix` and replace its three hashes (`src`, `npmDeps` and `skillsSrc`) with `lib.fakeHash`
+2. In an empty temporary directory, regenerate the lockfile, then copy `package-lock.json` into `packages/node/hyperframes/`:
+   ```bash
+   npm pack hyperframes@<version> && tar xzf hyperframes-<version>.tgz
+   jq 'del(.devDependencies, .scripts)' package/package.json > package.json
+   npm install --package-lock-only --ignore-scripts
+   ```
+3. Run the build command above and copy each correct hash from the error, until the build succeeds
+4. Run `nix flake check`. It also fetches the skills, so copy the `skillsSrc` hash from its error
+5. Run `dwswitch`
+
 ## Prebuilt binaries (twg, ic-wasm, icp-cli)
 
 These fetch one prebuilt asset per platform, listed in `sources`, each with its own `hash`.

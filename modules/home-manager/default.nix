@@ -216,6 +216,7 @@
     ./programs/eza.nix
     ./programs/fzf.nix
     ./programs/git.nix
+    ./programs/hyperframes.nix
     ./programs/kitty.nix
     ./programs/neovim.nix
     ./programs/nushell.nix
