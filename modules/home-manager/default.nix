@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  inputs,
+  ...
+}:
 {
   home.stateVersion = "25.11";
 
@@ -210,6 +215,7 @@
   };
 
   imports = [
+    inputs.nix-index-database.homeModules.nix-index
     ./aliases.nix
     ./programs/bat.nix
     ./programs/claude-code.nix
