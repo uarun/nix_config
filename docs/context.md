@@ -220,8 +220,8 @@ The system string stays literal: macOS `uname -m` prints `arm64`, which matches 
 ## Key Characteristics & Constraints
 
 ### User Management
-- **Single User Focus**: Configuration primarily for user "arun" with work/personal profiles
-- **No Multi-User Support**: The `audayashankar` user is for work environment separation, not multiple users
+- **Single User Focus**: Configuration is for user "arun" with work/personal profiles
+- **No Multi-User Support**: Each host is a single-user configuration
 - **Profile-Based Environments**: Personal vs work configurations handled via profiles
 
 ### Host Naming
@@ -234,7 +234,9 @@ The system string stays literal: macOS `uname -m` prints `arm64`, which matches 
 - **No External Dependencies**: No integrations with external services or APIs
 
 ### Development Practices
-- **Simple Workflow**: No formal development processes, code review, or CI/CD
+- **CI**: GitHub Actions runs formatter/linter checks and statusline tests, evaluates every host configuration, and opens a weekly flake-input update PR
+- **Local Checks**: `nix develop` provides the lint/format tools plus a pre-commit hook for staged Nix files; `bash scripts/lint.sh` runs the full CI check locally
+- **Formatting**: `nix fmt` formats Nix with nixfmt; shell formatting uses shfmt with `.editorconfig`, and Lua uses stylua with `stylua.toml`. All are checked by CI
 - **Unstable Branch**: Uses `nixpkgs-unstable` with infrequent updates
 - **No Performance Optimizations**: Standard Nix usage without special caching or optimization strategies
 

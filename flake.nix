@@ -225,6 +225,13 @@
                 nixfmt
                 statix
                 deadnix
+                shellcheck
+                shfmt
+                stylua
+                jq
+                git
+                perl
+                luajit
               ];
               #... Compare contents, so edits to the hook reach existing clones too.
               shellHook = ''

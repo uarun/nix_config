@@ -12,6 +12,10 @@ This gives you:
 - `deadnix` - finds unused variables, imports, and lambda patterns
 - `statix` - catches Nix anti-patterns (empty patterns, repeated keys, collapsible let-in)
 - `nixfmt` - canonical Nix formatter (RFC 166)
+- `shellcheck` and `shfmt` - shell linting and formatting
+- `stylua` - Lua formatting
+- `jq`, `git`, `perl` - needed by the statusline tests
+- `luajit` - syntax-checks the Neovim `initLua` that Nix generates for each host
 
 It also auto-installs a pre-commit hook on first entry.
 
@@ -33,7 +37,13 @@ git commit --no-verify
 
 ## Linting
 
-Run manually against the whole repo:
+CI runs the same checks through `scripts/lint.sh`. Run it locally against the whole repo:
+
+```bash
+bash scripts/lint.sh
+```
+
+Or run individual tools:
 
 ```bash
 # Find unused code
@@ -44,6 +54,14 @@ statix check .
 
 # Auto-fix what statix can
 statix fix .
+
+# Shell and Lua checks (shell formatting options live in .editorconfig)
+shellcheck $(git ls-files '*.sh')
+shfmt -d $(git ls-files '*.sh')
+stylua --check $(git ls-files '*.lua')
+
+# Statusline scenario assertions
+bash modules/home-manager/programs/claude-code/statusline-tests/run.sh
 ```
 
 ## Formatting

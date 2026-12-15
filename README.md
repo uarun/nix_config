@@ -255,8 +255,11 @@ The flake attribute for your current machine is `.#$(id -un)@$(scutil --get Loca
 
 ### Testing Changes
 ```bash
-# Check flake for syntax errors
-nix flake check
+# Run the full lint/format/test suite used by CI
+bash scripts/lint.sh
+
+# Evaluate all hosts without building
+nix flake check --no-build --all-systems
 
 # Update flake inputs
 nix flake update
@@ -316,6 +319,8 @@ Use Scala 3 by default. Scala 2.13 is a fallback. Notebooks pull libraries with 
 Pin both Scala versions. A bare `--scala 3` resolves the newest Scala 3 release, which can be newer than the newest one Almond supports. The kernel then fails on every cell with `NoClassDefFoundError: dotty/tools/dotc/config/JavaPlatform$`. To list the Scala 3 versions Almond supports, run `cs complete-dep sh.almond:scala-kernel_3.`. To list the Almond releases for one Scala version, run `cs complete-dep sh.almond:scala-kernel_3.8.1:`. To upgrade, run the commands again with new versions and `--force` after `--install`.
 
 **PyFlink kernel:** PyFlink supports Python 3.9 to 3.12 only, so it uses its own uv environment on Python 3.12. Keep the `apache-flink` version the same as the nixpkgs `flink` version (2.3.0).
+
+CI (`.github/workflows/ci.yml`) runs the lint suite and host evaluation on every push and pull request. A weekly workflow runs `nix flake update`, evaluates every host with `nix flake check`, and opens a pull request only if that passes. GitHub does not run `ci.yml` on that pull request because the workflow opens it with `GITHUB_TOKEN`, so the evaluation step in the update workflow is its only check.
 
 ```bash
 mkdir -p ~/.local/share/pyflink && cd ~/.local/share/pyflink
