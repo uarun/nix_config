@@ -85,10 +85,32 @@ short() { # styled plain: shorter form for the segment just added, used before d
     S_SHORT[i]=$1 S_SHORT_PLAIN[i]=$2
 }
 
+init_cache_dir() { # sets CACHE_DIR to a per-user 0700 directory; forks only when it must create it
+    if [[ -n "${XDG_RUNTIME_DIR:-}" && -d "$XDG_RUNTIME_DIR" ]]; then
+        CACHE_DIR="$XDG_RUNTIME_DIR/cc-statusline"
+    elif [[ -n "${XDG_CACHE_HOME:-}" ]]; then
+        CACHE_DIR="$XDG_CACHE_HOME/cc-statusline"
+    elif [[ -n "${HOME:-}" ]]; then
+        CACHE_DIR="$HOME/.cache/cc-statusline"
+    else
+        # Shared temp dir: the cache sits directly under it, so no
+        # intermediate directory is created with default permissions.
+        CACHE_DIR="${TMPDIR:-/tmp}/cc-statusline-$UID"
+    fi
+    [[ -d "$CACHE_DIR" ]] || (umask 077 && mkdir -p "$CACHE_DIR")
+    # Someone else's directory (or a symlink) at that path: use a private
+    # throwaway one instead of reading or writing through it.
+    if [[ -L "$CACHE_DIR" || ! -O "$CACHE_DIR" ]]; then
+        CACHE_DIR=$(mktemp -d)
+        trap 'rm -rf "$CACHE_DIR"' EXIT
+    fi
+}
+init_cache_dir
+
 last_question() { # transcript -> last real question you typed, cached until the file grows
     local t=$1 f size msg n
     [[ -f "$t" ]] || return
-    f="${TMPDIR:-/tmp}/cc-statusline-git/msg-$(printf '%s' "$t" | cksum | cut -d' ' -f1)"
+    f="$CACHE_DIR/msg-$(printf '%s' "$t" | cksum | cut -d' ' -f1)"
     size=$(stat -c %s "$t" 2>/dev/null || stat -f %z "$t" 2>/dev/null)
     if [[ -f "$f" ]] && IFS= read -r line <"$f" && [[ "${line%% *}" == "$size" ]]; then
         printf '%s' "${line#* }"
@@ -166,10 +188,8 @@ effort_styled() {
 }
 
 git_info() { # dir -> "branch dirty ahead behind", cached 5s per directory
-    local dir=$1 cache f m
-    cache="${TMPDIR:-/tmp}/cc-statusline-git"
-    mkdir -p "$cache"
-    f="$cache/$(printf '%s' "$dir" | cksum | cut -d' ' -f1)"
+    local dir=$1 f m
+    f="$CACHE_DIR/$(printf '%s' "$dir" | cksum | cut -d' ' -f1)"
     if [[ -f "$f" ]]; then
         # GNU stat first: on GNU, -f means --file-system.
         m=$(stat -c %Y "$f" 2>/dev/null || stat -f %m "$f" 2>/dev/null)
