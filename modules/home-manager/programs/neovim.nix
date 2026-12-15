@@ -5,15 +5,6 @@
   ...
 }:
 let
-  # Local clone location of this repo, used for the live-edit lua symlink below.
-  # Differs per host: this Mac clones to ~/nix_config (see dwswitch alias),
-  # the Linux host clones to ~/repos/nix_config.
-  neovimRepoPath =
-    if pkgs.stdenv.hostPlatform.isDarwin then
-      "${config.home.homeDirectory}/nix_config"
-    else
-      "${config.home.homeDirectory}/repos/nix_config";
-
   # Treesitter grammars — all languages, compiled by Nix
   treesitter = pkgs.vimPlugins.nvim-treesitter.withAllGrammars;
   treesitterGrammars = pkgs.symlinkJoin {
@@ -249,25 +240,10 @@ in
   };
 
   # Symlink lua config directory - writable, instant iteration without rebuild.
-  # Points at the local clone of this repo. The clone location differs per host
-  # (this Mac uses ~/nix_config per the dwswitch alias; the Linux host uses
-  # ~/repos/nix_config), so it is derived from neovimRepoPath below.
+  # Points at the local clone of this repo; path comes from nixConfig.repoPath in
+  # modules/home-manager/repo-path.nix, which also checks the target on activation.
   xdg.configFile."nvim/lua" = {
-    source = config.lib.file.mkOutOfStoreSymlink "${neovimRepoPath}/modules/home-manager/programs/nvim/lua";
+    source = config.lib.file.mkOutOfStoreSymlink "${config.nixConfig.repoPath}/modules/home-manager/programs/nvim/lua";
     recursive = true;
   };
-
-  #... mkOutOfStoreSymlink points outside the store by design, so Nix cannot verify
-  #... the target. Without this check a clone in an unexpected location activates
-  #... cleanly and leaves a dangling ~/.config/nvim/lua, i.e. Neovim silently loses
-  #... its entire Lua config with nothing pointing at the cause.
-  home.activation.checkNeovimRepoPath = lib.hm.dag.entryBefore [ "writeBoundary" ] ''
-    luaDir="${neovimRepoPath}/modules/home-manager/programs/nvim/lua"
-    if [ ! -d "$luaDir" ]; then
-      echo "ERROR: neovim lua config not found at $luaDir" >&2
-      echo "Clone this repo to ${neovimRepoPath} on this platform, or update" >&2
-      echo "neovimRepoPath in modules/home-manager/programs/neovim.nix." >&2
-      exit 1
-    fi
-  '';
 }

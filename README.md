@@ -81,7 +81,7 @@ Profiles provide high-level configuration presets:
 
 The Neovim module uses `mkOutOfStoreSymlink` for instant Lua config editing without rebuild. This requires:
 
-1. **A clone at the expected path** - activation fails if the Lua config is not found, because a symlink into a missing path leaves Neovim with no config and nothing pointing at the cause. The path is fixed per platform in `modules/home-manager/programs/neovim.nix`: `~/repos/nix_config` on Linux, `~/nix_config` on macOS. Clone there, or change `neovimRepoPath`.
+1. **A clone at the expected path** - activation fails if the clone or a live-edit target is missing, because a symlink into a missing path leaves Neovim without its Lua config or the Claude Code statusline without its script. The path defaults per platform in `modules/home-manager/repo-path.nix`: `~/repos/nix_config` on Linux, `~/nix_config` on macOS. Clone there, or override `nixConfig.repoPath`. The same path drives the `dwswitch`/`dwupdate` aliases and is checked once for all out-of-store symlinks.
 
 2. **Home directory traverse permission** - Nix sandbox build users must be able to follow symlinks into your home:
    ```bash

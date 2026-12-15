@@ -95,6 +95,7 @@ hosts/{hostname}/
 #### `modules/home-manager/` - User Environment Modules
 - `default.nix`: Main Home Manager configuration with packages and programs
 - `aliases.nix`: Shell aliases (git, filesystem navigation)
+- `repo-path.nix`: `nixConfig.repoPath` option (local clone path for live-edit symlinks and the `dwswitch`/`dwupdate` aliases) and the activation check for its targets
 - `programs/`: Individual program configurations
   - `zsh.nix`: Zsh shell with Powerlevel10k, plugins, and aliases
   - `git.nix`: Git configuration and aliases

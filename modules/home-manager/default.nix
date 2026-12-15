@@ -216,6 +216,7 @@
 
   imports = [
     inputs.nix-index-database.homeModules.nix-index
+    ./repo-path.nix
     ./aliases.nix
     ./programs/bat.nix
     ./programs/claude-code.nix
