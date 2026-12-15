@@ -16,6 +16,11 @@ This project provides a unified, declarative approach to system configuration ac
 ```
 ├── flake.nix                 #... Main flake definition with dynamic host discovery
 ├── flake.lock                #... Nix flake lock file
+├── statix.toml               #... statix lint configuration
+├── .editorconfig             #... Shell formatting options for shfmt
+├── stylua.toml               #... Lua formatting options for stylua
+├── .github/workflows/        #... CI lint/eval and weekly flake-input update
+├── docs/                     #... Project context, architecture and troubleshooting notes
 ├── hosts/                    #... Host-specific configurations
 │   ├── Melbourne/            #... Darwin host (macOS)
 │   │   ├── config.nix        #... Host configuration (username, system, modules)
@@ -23,7 +28,8 @@ This project provides a unified, declarative approach to system configuration ac
 │   │   ├── home.nix          #... Host-specific Home Manager settings (SSH agent)
 │   │   └── zshrc             #... Host-specific Zsh configuration
 │   └── bifrost/              #... Linux host
-│       └── config.nix        #... Host configuration
+│       ├── config.nix        #... Host configuration
+│       └── zshrc             #... Host-specific Zsh configuration
 ├── modules/                  #... Reusable configuration modules
 │   ├── common.nix            #... Shared configuration for Darwin hosts
 │   ├── nixpkgs.nix           #... Nixpkgs configuration
@@ -35,12 +41,20 @@ This project provides a unified, declarative approach to system configuration ac
 │   └── home-manager/         #... User environment modules
 │       ├── default.nix       #... Home Manager entry point
 │       ├── aliases.nix       #... Shell aliases
+│       ├── repo-path.nix     #... Local clone path option and activation check
+│       ├── nix-daemon-config.nix #... Work sandbox config helper
 │       ├── dotfiles/         #... Dotfile templates
 │       └── programs/         #... Program-specific configurations
 │           ├── zsh.nix       #... Zsh shell configuration
 │           ├── git.nix       #... Git configuration
 │           ├── neovim.nix    #... Neovim editor setup
+│           ├── nvim/         #... Live-edited Neovim Lua config
+│           ├── claude-code.nix #... Claude Code statusline link
+│           ├── claude-code/  #... Statusline script and scenario tests
+│           ├── hyperframes.nix #... HyperFrames CLI and Claude Code skills
 │           └── ...           #... Other program configs
+├── packages/                 #... Custom Nix packages (node, icp, fonts, atlassian)
+├── scripts/                  #... Repo helper scripts (lint, package update check, tldr cache)
 └── profiles/                 #... Configuration profiles
     ├── personal.nix          #... Personal profile (Darwin)
     └── home-manager/         #... Home Manager profiles
@@ -196,6 +210,44 @@ The Zsh configuration includes helpful aliases for common Nix operations:
 **Other commands:**
 - `tldr-update`: Refresh the tealdeer cache using `curl`. Tealdeer's own `auto_update` is disabled on Linux because it bundles Mozilla's CA store and fails behind a corporate proxy, so this is the only way to refresh the cache there.
 
+### AI Coding Agents
+
+#### Claude Code
+
+Claude Code is installed imperatively with its native installer at `~/.local/bin/claude` (a symlink into `~/.local/share/claude/versions/`). It is not pinned in Nix because it self-updates. Reinstall on a new machine with:
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+`cc` is an alias for `claude`.
+
+The status line script is managed by Home Manager as an out-of-store link at `~/.claude/scripts/cc-statusline-v2.sh` (source `modules/home-manager/programs/claude-code/statusline.sh`). Claude Code rewrites `~/.claude/settings.json` itself, so that file stays unmanaged. It needs this entry:
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/scripts/cc-statusline-v2.sh",
+    "refreshInterval": 30
+  }
+}
+```
+
+The script needs `jq`, which Home Manager provides. Its scenario tests (with assertions) live in `modules/home-manager/programs/claude-code/statusline-tests/` and run as part of `scripts/lint.sh` and CI:
+
+```bash
+bash modules/home-manager/programs/claude-code/statusline-tests/run.sh
+```
+
+#### HyperFrames skills
+
+On macOS, Home Manager installs the HyperFrames CLI and links matching Claude Code skills into `~/.claude/skills/`: `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `reverse-any-video`, and `style-sampling`. The skills come from the same release as the CLI (declared in `modules/home-manager/programs/hyperframes.nix`), and `HYPERFRAMES_NO_TELEMETRY=1` is exported. Do not run `hyperframes skills update`; it copies skills into every agent directory it finds. Upgrade steps are in `packages/node/UPGRADING.md`.
+
+#### kiro-cli
+
+`kiro-cli` is installed imperatively from the Kiro CLI app (`/Applications/Kiro CLI.app`) and symlinked at `~/.local/bin/kiro-cli`. It is not managed by Nix. The tmux status line and the Neovim AI-terminal keymaps (`<leader>at`, `<leader>ah`) handle Claude Code and `kiro-cli` panes specially.
+
 ### Available Configurations
 
 List all available configurations:
@@ -268,6 +320,8 @@ nix flake update
 nix-collect-garbage
 ```
 
+CI (`.github/workflows/ci.yml`) runs the lint suite and host evaluation on every push and pull request. A weekly workflow runs `nix flake update`, evaluates every host with `nix flake check`, and opens a pull request only if that passes. GitHub does not run `ci.yml` on that pull request because the workflow opens it with `GITHUB_TOKEN`, so the evaluation step in the update workflow is its only check.
+
 ### Adding New Modules
 
 1. Program module: Create `modules/home-manager/programs/newprogram.nix`
@@ -319,8 +373,6 @@ Use Scala 3 by default. Scala 2.13 is a fallback. Notebooks pull libraries with 
 Pin both Scala versions. A bare `--scala 3` resolves the newest Scala 3 release, which can be newer than the newest one Almond supports. The kernel then fails on every cell with `NoClassDefFoundError: dotty/tools/dotc/config/JavaPlatform$`. To list the Scala 3 versions Almond supports, run `cs complete-dep sh.almond:scala-kernel_3.`. To list the Almond releases for one Scala version, run `cs complete-dep sh.almond:scala-kernel_3.8.1:`. To upgrade, run the commands again with new versions and `--force` after `--install`.
 
 **PyFlink kernel:** PyFlink supports Python 3.9 to 3.12 only, so it uses its own uv environment on Python 3.12. Keep the `apache-flink` version the same as the nixpkgs `flink` version (2.3.0).
-
-CI (`.github/workflows/ci.yml`) runs the lint suite and host evaluation on every push and pull request. A weekly workflow runs `nix flake update`, evaluates every host with `nix flake check`, and opens a pull request only if that passes. GitHub does not run `ci.yml` on that pull request because the workflow opens it with `GITHUB_TOKEN`, so the evaluation step in the update workflow is its only check.
 
 ```bash
 mkdir -p ~/.local/share/pyflink && cd ~/.local/share/pyflink
