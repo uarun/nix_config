@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run every repo lint and formatting check. Used by CI and local dev.
+# Run every repo lint and formatting check.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

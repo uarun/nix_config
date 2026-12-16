@@ -37,7 +37,7 @@ git commit --no-verify
 
 ## Linting
 
-CI runs the same checks through `scripts/lint.sh`. Run it locally against the whole repo:
+`scripts/lint.sh` runs every repo check. Run it against the whole repo before pushing:
 
 ```bash
 bash scripts/lint.sh

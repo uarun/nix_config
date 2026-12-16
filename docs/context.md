@@ -234,9 +234,9 @@ The system string stays literal: macOS `uname -m` prints `arm64`, which matches 
 - **No External Dependencies**: No integrations with external services or APIs
 
 ### Development Practices
-- **CI**: GitHub Actions runs formatter/linter checks and statusline tests, evaluates every host configuration, and opens a weekly flake-input update PR
-- **Local Checks**: `nix develop` provides the lint/format tools plus a pre-commit hook for staged Nix files; `bash scripts/lint.sh` runs the full CI check locally
-- **Formatting**: `nix fmt` formats Nix with nixfmt; shell formatting uses shfmt with `.editorconfig`, and Lua uses stylua with `stylua.toml`. All are checked by CI
+- **CI**: None. The GitHub workflows were removed; options for a local scheduled replacement are in `docs/local-ci-options.md`
+- **Local Checks**: `nix develop` provides the lint/format tools plus a pre-commit hook for staged Nix files; `bash scripts/lint.sh` runs every repo check
+- **Formatting**: `nix fmt` formats Nix with nixfmt; shell formatting uses shfmt with `.editorconfig`, and Lua uses stylua with `stylua.toml`. All are checked by `scripts/lint.sh`
 - **Unstable Branch**: Uses `nixpkgs-unstable` with infrequent updates
 - **No Performance Optimizations**: Standard Nix usage without special caching or optimization strategies
 

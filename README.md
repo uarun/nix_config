@@ -19,7 +19,6 @@ This project provides a unified, declarative approach to system configuration ac
 ├── statix.toml               #... statix lint configuration
 ├── .editorconfig             #... Shell formatting options for shfmt
 ├── stylua.toml               #... Lua formatting options for stylua
-├── .github/workflows/        #... CI lint/eval and weekly flake-input update
 ├── docs/                     #... Project context, architecture and troubleshooting notes
 ├── hosts/                    #... Host-specific configurations
 │   ├── Melbourne/            #... Darwin host (macOS)
@@ -234,7 +233,7 @@ The status line script is managed by Home Manager as an out-of-store link at `~/
 }
 ```
 
-The script needs `jq`, which Home Manager provides. Its scenario tests (with assertions) live in `modules/home-manager/programs/claude-code/statusline-tests/` and run as part of `scripts/lint.sh` and CI:
+The script needs `jq`, which Home Manager provides. Its scenario tests (with assertions) live in `modules/home-manager/programs/claude-code/statusline-tests/` and run as part of `scripts/lint.sh`:
 
 ```bash
 bash modules/home-manager/programs/claude-code/statusline-tests/run.sh
@@ -307,7 +306,7 @@ The flake attribute for your current machine is `.#$(id -un)@$(scutil --get Loca
 
 ### Testing Changes
 ```bash
-# Run the full lint/format/test suite used by CI
+# Run the full lint/format/test suite
 bash scripts/lint.sh
 
 # Evaluate all hosts without building
@@ -320,7 +319,7 @@ nix flake update
 nix-collect-garbage
 ```
 
-CI (`.github/workflows/ci.yml`) runs the lint suite and host evaluation on every push and pull request. A weekly workflow runs `nix flake update`, evaluates every host with `nix flake check`, and opens a pull request only if that passes. GitHub does not run `ci.yml` on that pull request because the workflow opens it with `GITHUB_TOKEN`, so the evaluation step in the update workflow is its only check.
+There is no CI. Run `scripts/lint.sh` and `nix flake check --no-build --all-systems` before pushing. The options for running these checks and a weekly flake update on a local schedule are in [docs/local-ci-options.md](docs/local-ci-options.md).
 
 ### Adding New Modules
 
